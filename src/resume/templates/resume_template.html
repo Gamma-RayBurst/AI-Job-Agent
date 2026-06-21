@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+    @page {
+        size: A4;
+        margin: 16mm 18mm;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Helvetica', 'Arial', sans-serif;
+        color: #1a1a1a;
+        font-size: 10pt;
+        line-height: 1.45;
+    }
+
+    .header {
+        text-align: center;
+        margin-bottom: 10pt;
+    }
+
+    .name {
+        font-size: 22pt;
+        font-weight: 700;
+        color: #14213d;
+        letter-spacing: 0.5pt;
+        margin-bottom: 3pt;
+    }
+
+    .contact {
+        font-size: 9pt;
+        color: #444444;
+    }
+
+    .contact span:not(:last-child)::after {
+        content: " • ";
+        color: #aaaaaa;
+    }
+
+    .divider {
+        border: none;
+        border-top: 1pt solid #14213d;
+        margin: 10pt 0 8pt 0;
+    }
+
+    .section {
+        margin-bottom: 11pt;
+    }
+
+    .section-title {
+        font-size: 10.5pt;
+        font-weight: 700;
+        color: #14213d;
+        text-transform: uppercase;
+        letter-spacing: 0.8pt;
+        margin-bottom: 4pt;
+        border-bottom: 0.75pt solid #c7ccd6;
+        padding-bottom: 2pt;
+    }
+
+    .summary-text {
+        font-size: 9.7pt;
+        color: #2b2b2b;
+        text-align: justify;
+    }
+
+    .skills-line {
+        font-size: 9.5pt;
+        color: #2b2b2b;
+        line-height: 1.6;
+    }
+
+    .skill-pill {
+        display: inline;
+    }
+
+    .skill-pill:not(:last-child)::after {
+        content: "  •  ";
+        color: #b0b5bf;
+    }
+
+    .skill-learning {
+        color: #8a6d00;
+        font-style: italic;
+    }
+
+    .exp-block {
+        margin-bottom: 9pt;
+    }
+
+    .exp-block:last-child {
+        margin-bottom: 0;
+    }
+
+    .exp-top-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+    }
+
+    .exp-company {
+        font-size: 10.3pt;
+        font-weight: 700;
+        color: #14213d;
+    }
+
+    .exp-duration {
+        font-size: 9pt;
+        color: #555555;
+        white-space: nowrap;
+    }
+
+    .exp-role {
+        font-size: 9.7pt;
+        font-style: italic;
+        color: #3a3a3a;
+        margin-bottom: 3pt;
+    }
+
+    ul.highlights {
+        margin: 0;
+        padding-left: 14pt;
+    }
+
+    ul.highlights li {
+        font-size: 9.5pt;
+        color: #2b2b2b;
+        margin-bottom: 2.5pt;
+        text-align: justify;
+    }
+
+    .edu-block {
+        margin-bottom: 6pt;
+    }
+
+    .edu-degree {
+        font-size: 9.8pt;
+        font-weight: 700;
+        color: #14213d;
+    }
+
+    .edu-meta {
+        font-size: 9pt;
+        color: #555555;
+        font-style: italic;
+    }
+
+    .awards-list {
+        margin: 0;
+        padding-left: 14pt;
+    }
+
+    .awards-list li {
+        font-size: 9.5pt;
+        color: #2b2b2b;
+        margin-bottom: 2pt;
+    }
+</style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="name">{{ resume.name }}</div>
+        <div class="contact">
+            {% if resume.phone %}<span>{{ resume.phone }}</span>{% endif %}
+            {% if resume.email %}<span>{{ resume.email }}</span>{% endif %}
+            {% if resume.location %}<span>{{ resume.location }}</span>{% endif %}
+        </div>
+    </div>
+    <hr class="divider">
+
+    {% if resume.summary %}
+    <div class="section">
+        <div class="section-title">Professional Summary</div>
+        <div class="summary-text">{{ resume.summary }}</div>
+    </div>
+    {% endif %}
+
+    {% if resume.current_skills %}
+    <div class="section">
+        <div class="section-title">Technical Skills</div>
+        <div class="skills-line">
+            {% for skill in resume.current_skills %}
+                {% if "(currently learning)" in skill %}
+                    <span class="skill-pill skill-learning">{{ skill }}</span>
+                {% else %}
+                    <span class="skill-pill">{{ skill }}</span>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if resume.experience %}
+    <div class="section">
+        <div class="section-title">Work Experience</div>
+        {% for exp in resume.experience %}
+        <div class="exp-block">
+            <div class="exp-top-row">
+                <span class="exp-company">{{ exp.company }}</span>
+                <span class="exp-duration">{{ exp.duration }}</span>
+            </div>
+            <div class="exp-role">{{ exp.role }}</div>
+            <ul class="highlights">
+                {% for highlight in exp.highlights %}
+                <li>{{ highlight }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if resume.education %}
+    <div class="section">
+        <div class="section-title">Education</div>
+        {% for edu in resume.education %}
+        <div class="edu-block">
+            <div class="edu-degree">{{ edu.degree }}</div>
+            <div class="edu-meta">{{ edu.institution }} | {{ edu.year }}</div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if resume.awards %}
+    <div class="section">
+        <div class="section-title">Awards</div>
+        <ul class="awards-list">
+            {% for award in resume.awards %}
+            <li>{{ award }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+</body>
+</html>

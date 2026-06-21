@@ -1,0 +1,24 @@
+# Environment / secrets
+.env
+
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# Personal data — never commit real resumes or generated PDFs
+resume.pdf
+resumes/
+uploads/
+
+# Node / frontend
+frontend/node_modules/
+frontend/dist/
+
+# IDE
+.vscode/
+
+# Logs / debug
+*.log
+debug_output.html
+build_log.txt
