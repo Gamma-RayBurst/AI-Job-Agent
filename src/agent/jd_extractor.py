@@ -1,48 +1,38 @@
 import logging
 import requests
 import json
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_openai import ChatOpenAI
+from pydantic import BaseModel, Field, SecretStr
+from dotenv import load_dotenv
+load_dotenv()
+class JobSkills(BaseModel):
+    skills: list[str] = Field(description="Technical skills required by the job")
+
+llm = ChatOpenAI(
+    base_url="http://localhost:8080/v1",
+    api_key=SecretStr("not-needed"),
+    model="local",
+    temperature=0,
+    max_completion_tokens=512,
+)
+
+prompt = ChatPromptTemplate.from_messages([
+    ("system", "Extract only the technical skills the job description asks for."),
+    ("human", "{description}"),
+])
+
+chain = (prompt | llm.with_structured_output(JobSkills, method="json_schema")).with_retry(stop_after_attempt=2)
 
 logger = logging.getLogger(__name__)
 
-def extract_skills_from_jd(job: dict) -> list:
-    title = job.get("title", "")
-    description = job.get("description", "")
-    existing_skills = job.get("required_skills", [])
-
-    # if we already have 3+ skills skip LLM call
-    if existing_skills and len(existing_skills) >= 3:
-        return existing_skills
-
-    prompt = f"""You are a technical recruiter. Extract ALL required technical skills from this job posting.
-Return ONLY a JSON array of skill strings. No explanation, no markdown, no backticks.
-
-Job Title: {title}
-Job Description: {description}
-
-Example output: ["Java", "Spring Boot", "Microservices", "REST APIs", "Docker"]
-
-Return ONLY the JSON array:"""
-
-    response = requests.post(
-        "http://localhost:8080/v1/chat/completions",
-        json={
-            "model": "llama3.1",
-            "messages": [{"role": "user", "content": prompt}],
-            "temperature": 0.1,
-            "max_tokens": 300
-        }
-    )
-
-    raw = response.json()["choices"][0]["message"]["content"]
-    start = raw.find("[")
-    end = raw.rfind("]") + 1
-    if start == -1 or end == 0:
-        return []
-
+def extract_skills_from_jd(job: dict) -> list[str]:
     try:
-        return json.loads(raw[start:end])
-    except:
-        return []
+        result = chain.invoke({"description": job.get("description", "")})
+        return JobSkills.model_validate(result).skills
+    except Exception as e:
+        print(f"Skill extraction failed: {e}")
+        return job.get("required_skills", [])
 
 def enrich_jobs_with_skills(jobs: list) -> list:
     enriched = []

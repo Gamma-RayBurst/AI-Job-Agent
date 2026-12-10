@@ -147,7 +147,7 @@ function UploadScreen({ onAnalyze, loading, error, events }) {
       </div>
     </div>
   );
-}function JobListItem({ job, active, onClick }) {
+} function JobListItem({ job, active, onClick }) {
   return (
     <div
       onClick={onClick}
@@ -235,6 +235,17 @@ function ResumePreview({ resume, job }) {
       <div style={styles.resumeName}>{resume.name}</div>
       <div style={styles.resumeContact}>
         {[resume.phone, resume.email, resume.location].filter(Boolean).join("  •  ")}
+      </div>
+      <div style={{ marginBottom: 8 }}>
+        <div style={styles.expCompany}>{job.title}</div>
+        <div style={styles.expRole}>{job.company}</div>
+        {job.url ? (
+          <a href={job.url} target="_blank" rel="noopener noreferrer" style={styles.jobLink}>
+            view job listing ↗
+          </a>
+        ) : (
+          <span style={styles.expRole}>no listing link available</span>
+        )}
       </div>
 
       <div style={styles.resumeSectionTitle}>matched for this role</div>
@@ -591,4 +602,5 @@ const styles = {
     color: "#58a6ff",
     textDecoration: "none",
   },
+  jobLink: { fontSize: 13, color: "#58a6ff", textDecoration: "none" },
 };

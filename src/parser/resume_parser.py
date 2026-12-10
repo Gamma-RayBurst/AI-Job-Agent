@@ -1,14 +1,18 @@
 import fitz
 import requests
 import json
+from langsmith import traceable
 
 def extract_text_from_pdf(pdf_path: str) -> str:
     doc = fitz.open(pdf_path)
     text = ""
     for page in doc:
-        text += page.get_text()
+      page_text = page.get_text()
+      if isinstance(page_text, str):
+        text += page_text
     return text.strip()
 
+@traceable
 def parse_resume_with_llm(pdf_path: str) -> dict:
     raw_text = extract_text_from_pdf(pdf_path)
     
